@@ -1,7 +1,7 @@
 services:
   
   mg_config:
-    image: dh-mirror.gitverse.ru/mongo:latest
+    image: mongo:latest
     container_name: mg_config
     restart: always
     ports:
@@ -20,7 +20,7 @@ services:
   
   
   mg_shard1:
-    image: dh-mirror.gitverse.ru/mongo:latest
+    image: mongo:latest
     container_name: mg_shard1
     restart: always
     ports:
@@ -39,7 +39,7 @@ services:
   
   
   mg_shard2:
-    image: dh-mirror.gitverse.ru/mongo:latest
+    image: mongo:latest
     container_name: mg_shard2
     restart: always
     ports:
@@ -58,7 +58,7 @@ services:
   
   
   mg_router:
-    image: dh-mirror.gitverse.ru/mongo:latest
+    image: mongo:latest
     container_name: mg_router
     restart: always
     ports:
@@ -85,7 +85,7 @@ services:
     ports:
       - 8080:8080
     environment:
-      MONGODB_URL: "mongodb://mg_router"
+      MONGODB_URL: "mongodb://mg_router:27020"
       MONGODB_DATABASE_NAME: "somedb"
 
 
