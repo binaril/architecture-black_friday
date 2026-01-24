@@ -9,7 +9,7 @@ rs.initiate({_id : "shard1",members: [{ _id : 0, host : "mg_shard1:27018" }]});
 EOF
 
 docker compose exec -T mg_shard2 mongosh --port 27019 --quiet <<EOF
-rs.initiate({_id : "shard2",members: [{ _id : 0, host : "mg_shard2:27019" }]});
+rs.initiate({_id : "shard2",members: [{ _id : 10, host : "mg_shard2:27019" }]});
 EOF
 
 
@@ -18,6 +18,11 @@ sh.addShard( "shard1/mg_shard1:27018");
 sh.addShard( "shard2/mg_shard2:27019");
 sh.enableSharding("somedb");
 sh.shardCollection("somedb.helloDoc", { "name" : "hashed" } )
+EOF
+
+sleep 3
+
+docker compose exec -T mg_router mongosh --port 27020 --quiet <<EOF
 use somedb
 for(var i = 0; i < 1000; i++) db.helloDoc.insert({age:i, name:"ly"+i})
 db.helloDoc.countDocuments()

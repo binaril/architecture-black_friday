@@ -1,0 +1,168 @@
+services:
+  
+  mg_config:
+    image: mongo:latest
+    container_name: mg_config
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - config_data:/data/db
+    command:
+      [
+        "--configsvr",  
+        "--replSet",
+        "config_server",
+        "--bind_ip_all",
+        "--port",
+        "27017"
+      ]
+  
+  
+  mg_shard1:
+    image: mongo:latest
+    container_name: mg_shard1
+    restart: always
+    ports:
+      - "27018:27018"
+    volumes:
+      - shard1_data:/data/db
+    command:
+      [
+        "--shardsvr", 
+        "--replSet",
+        "shard1", 
+        "--bind_ip_all",
+        "--port",
+        "27018"
+      ]
+  
+  
+  mg_shard1_r1:
+    image: mongo:latest
+    container_name: mg_shard1_r1
+    restart: always
+    volumes:
+      - shard1_r1_data:/data/db
+    command:
+      [
+        "--replSet",
+        "shard1",
+        "--bind_ip_all",
+        "--port",
+        "27017"
+      ] 
+    
+  mg_shard1_r2:
+    image: mongo:latest
+    container_name: mg_shard1_r2
+    restart: always
+    volumes:
+      - shard1_r2_data:/data/db
+    command:
+      [
+        "--replSet",
+        "shard1",
+        "--bind_ip_all",
+        "--port",
+        "27017"
+      ]
+  
+  
+  mg_shard2:
+    image: mongo:latest
+    container_name: mg_shard2
+    restart: always
+    ports:
+      - "27019:27019"
+    volumes:
+      - shard2_data:/data/db
+    command:
+      [
+        "--shardsvr",
+        "--replSet",
+        "shard2", 
+        "--bind_ip_all", 
+        "--port",
+        "27019"
+      ]
+  
+  
+  mg_shard2_r1:
+    image: mongo:latest
+    container_name: mg_shard2_r1
+    restart: always
+    volumes:
+      - shard2_r1_data:/data/db
+    command:
+      [
+        "--replSet",
+        "shard2",
+        "--bind_ip_all",
+        "--port",
+        "27017"
+      ]
+  
+  mg_shard2_r2:
+    image: mongo:latest
+    container_name: mg_shard2_r2
+    restart: always
+    volumes:
+      - shard2_r2_data:/data/db
+    command:
+      [
+        "--replSet",
+        "shard2",
+        "--bind_ip_all",
+        "--port",
+        "27017"
+      ]
+  
+  mg_router:
+    image: mongo:latest
+    container_name: mg_router
+    restart: always
+    ports:
+      - "27020:27020"
+    command:
+      [
+        "mongos", 
+        "--configdb",
+        "config_server/mg_config:27017", 
+        "--bind_ip_all",
+        "--port",
+        "27020"
+      ]
+  
+  redis_cache:
+    image: "redis:latest"
+    container_name: redis_cache
+    ports:
+      - "6379"
+    volumes:
+      - redis_data:/data
+  
+  pymongo_api:
+    container_name: pymongo_api
+    build: 
+      context: api_app
+      dockerfile: Dockerfile
+    depends_on:
+      - mg_router
+    ports:
+      - 8080:8080
+    environment:
+      MONGODB_URL: "mongodb://mg_router:27020"
+      MONGODB_DATABASE_NAME: "somedb"
+      REDIS_URL: "redis://redis_cache:6379"
+
+
+volumes:
+  config_data:
+  shard1_data:
+  shard1_r1_data:
+  shard1_r2_data:
+  shard2_data:
+  shard2_r1_data:
+  shard2_r2_data:
+  redis_data:  
