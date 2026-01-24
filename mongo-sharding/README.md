@@ -1,47 +1,44 @@
-﻿
-docker-compose down -v
+﻿# pymongo-api sharding
 
-docker-compose up -d
+## Как запустить
+
+Запускаем сервисы
+
+```shell
+docker compose up -d
+```
 
 
+Инициализация БД
+
+```shell
 .\init.sh
-
-docker exec -it mg_config mongosh --port 27017
-
-rs.initiate({ _id : "config_server", configsvr: true, members: [ { _id : 0, host : "mg_config:27017" } ] });
-
-exit(); 
+```
 
 
+## Как проверить
 
+### Если вы запускаете проект на локальной машине
 
-docker exec -it mg_shard1 mongosh --port 27018
+Откройте в браузере http://localhost:8080
 
-rs.initiate({_id : "shard1",members: [{ _id : 0, host : "mg_shard1:27018" }]});
+### Если вы запускаете проект на предоставленной виртуальной машине
 
-exit();
+Узнать белый ip виртуальной машины
 
-docker exec -it mg_shard2 mongosh --port 27019
+```shell
+curl --silent http://ifconfig.me
+```
 
-rs.initiate({_id : "shard2",members: [{ _id : 0, host : "mg_shard2:27019" }]});
+Откройте в браузере http://<ip виртуальной машины>:8080
 
-exit();
+## Доступные эндпоинты
 
+Список доступных эндпоинтов, swagger http://<ip виртуальной машины>:8080/docs
 
+## Как остановить и удалить контейнеры
 
+```shell
+docker-compose down -v
+```
 
-docker exec -it mg_router mongosh --port 27020
-
-sh.addShard( "shard1/mg_shard1:27018");
-sh.addShard( "shard2/mg_shard2:27019");
-
-sh.enableSharding("somedb");
-sh.shardCollection("somedb.helloDoc", { "name" : "hashed" } )
-
-use somedb
-
-for(var i = 0; i < 1000; i++) db.helloDoc.insert({age:i, name:"ly"+i})
-
-db.helloDoc.countDocuments()
-
-exit(); 
