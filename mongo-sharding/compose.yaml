@@ -1,0 +1,95 @@
+services:
+  
+  mg_config:
+    image: mongo:latest
+    container_name: mg_config
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - config_data:/data/db
+    command:
+      [
+        "--configsvr",  
+        "--replSet",
+        "config_server",
+        "--bind_ip_all",
+        "--port",
+        "27017"
+      ]
+  
+  
+  mg_shard1:
+    image: mongo:latest
+    container_name: mg_shard1
+    restart: always
+    ports:
+      - "27018:27018"
+    volumes:
+      - shard1_data:/data/db
+    command:
+      [
+        "--shardsvr", 
+        "--replSet",
+        "shard1", 
+        "--bind_ip_all",
+        "--port",
+        "27018"
+      ]
+  
+  
+  mg_shard2:
+    image: mongo:latest
+    container_name: mg_shard2
+    restart: always
+    ports:
+      - "27019:27019"
+    volumes:
+      - shard2_data:/data/db
+    command:
+      [
+        "--shardsvr",
+        "--replSet",
+        "shard2", 
+        "--bind_ip_all", 
+        "--port",
+        "27019"
+      ]
+  
+  
+  mg_router:
+    image: mongo:latest
+    container_name: mg_router
+    restart: always
+    ports:
+      - "27020:27020"
+    command:
+      [
+        "mongos", 
+        "--configdb",
+        "config_server/mg_config:27017", 
+        "--bind_ip_all",
+        "--port",
+        "27020"
+      ]
+  
+  
+  
+  pymongo_api:
+    container_name: pymongo_api
+    build: 
+      context: api_app
+      dockerfile: Dockerfile
+    depends_on:
+      - mg_router
+    ports:
+      - 8080:8080
+    environment:
+      MONGODB_URL: "mongodb://mg_router:27020"
+      MONGODB_DATABASE_NAME: "somedb"
+
+
+volumes:
+  config_data:
+  shard1_data:
+  shard2_data:
